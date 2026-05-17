@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>学生成绩查询系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            padding: 50px;
+            text-align: center;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            margin-bottom: 25px;
+            color: #333;
+        }
+        .input-box {
+            margin-bottom: 20px;
+        }
+        input {
+            width: 70%;
+            padding: 12px 15px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            outline: none;
+        }
+        button {
+            padding: 12px 25px;
+            background-color: #409eff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-left: 10px;
+        }
+        button:hover {
+            background-color: #337ecc;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table th, table td {
+            padding: 12px;
+            border: 1px solid #eee;
+            text-align: center;
+        }
+        table th {
+            background-color: #f5f7fa;
+            color: #666;
+        }
+        .tips {
+            color: #999;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📚 学生课程成绩查询</h2>
+        <div class="input-box">
+            <input type="text" id="studentId" placeholder="请输入学号（如：20250001）">
+            <button onclick="searchScore()">查询成绩</button>
+        </div>
+
+        <table id="scoreTable">
+            <thead>
+                <tr>
+                    <th>姓名</th>
+                    <th>课程名称</th>
+                    <th>成绩</th>
+                </tr>
+            </thead>
+            <tbody id="scoreBody">
+            </tbody>
+        </table>
+
+        <div class="tips">输入学号后点击查询即可查看成绩</div>
+    </div>
+
+    <script>
+        async function searchScore() {
+            let studentId = document.getElementById("studentId").value.trim();
+            let tbody = document.getElementById("scoreBody");
+
+            if (!studentId) {
+                alert("请输入学号！");
+                return;
+            }
+
+            // 请求后端接口
+            let res = await fetch("/api/score?student_id=" + studentId);
+            let data = await res.json();
+
+            // 清空表格
+            tbody.innerHTML = "";
+
+            // 填入成绩
+            data.forEach(item => {
+                let tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${item.Name}</td>
+                    <td>${item.CourseName}</td>
+                    <td>${item.Score}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+</html>
